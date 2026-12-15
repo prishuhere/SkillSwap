@@ -205,11 +205,15 @@
   }
 }
 
-/* Interactive layer: cursor spotlight + subtle tilt on [data-fx] cards (set from App.tsx) */
+/* Interactive layer: GPU-composited cursor spotlight + tilt on [data-fx] cards */
 [data-fx] {
   position: relative;
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 0.25s ease-out, border-color 0.2s, box-shadow 0.2s;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  will-change: transform;
+}
+[data-fx][data-hovering='true'] {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 [data-fx]::before {
   content: '';
@@ -218,30 +222,45 @@
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.25s;
-  background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(99, 102, 241, 0.16), transparent 65%);
+  transition: opacity 0.25s ease;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(79, 70, 229, 0.12), transparent 65%);
+}
+.dark [data-fx]::before {
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(99, 102, 241, 0.18), transparent 65%);
 }
 [data-fx]:hover::before {
   opacity: 1;
 }
 
 @keyframes word-in {
-  from { opacity: 0; transform: translateY(0.5em); filter: blur(8px); }
-  to { opacity: 1; transform: none; filter: blur(0); }
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.45em, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 .animate-word {
   display: inline-block;
-  animation: word-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--i, 0) * 70ms + 120ms);
+  animation: word-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 55ms + 80ms);
 }
 
 @keyframes card-in {
-  from { opacity: 0; transform: translateY(14px) scale(0.98); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 .animate-card-in {
-  animation: card-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--i, 0) * 55ms);
+  animation: card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
 }
 
 .scroll-progress {

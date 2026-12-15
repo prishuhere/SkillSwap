@@ -34,8 +34,12 @@ export function Background3DScene() {
     import('three').then((THREE) => {
       if (disposed) return;
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      const renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance',
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       mount.appendChild(renderer.domElement);
 
       const scene = new THREE.Scene();
@@ -131,9 +135,15 @@ export function Background3DScene() {
       const applyTheme = () => {
         const dark = document.documentElement.classList.contains('dark');
         dotMat.color.set(dark ? 0x818cf8 : 0x4f46e5);
+        dotMat.opacity = dark ? 0.8 : 0.55;
         lineMat.color.set(dark ? 0x818cf8 : 0x6366f1);
-        lineMat.opacity = dark ? 0.28 : 0.2;
-        peerMat.color.set(dark ? 0x1e293b : 0xffffff);
+        lineMat.opacity = dark ? 0.28 : 0.16;
+        peerMat.color.set(dark ? 0x1e293b : 0xeef2ff);
+        wireMat.color.set(dark ? 0x818cf8 : 0x4338ca);
+        wireMat.opacity = dark ? 0.5 : 0.42;
+        swapMat.color.set(dark ? 0x22d3ee : 0x0891b2);
+        swapMat.emissive.set(dark ? 0x22d3ee : 0x06b6d4);
+        swapMat.emissiveIntensity = dark ? 0.6 : 0.35;
       };
       applyTheme();
       const themeObs = new MutationObserver(applyTheme);

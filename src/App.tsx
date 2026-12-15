@@ -47,32 +47,61 @@ export function App() {
 
   useEffect(() => {
     let current: HTMLElement | null = null;
+    let rafMove = 0;
+    let rafScroll = 0;
+    let lastEvent: PointerEvent | null = null;
+
     const reset = (el: HTMLElement | null) => {
-      el?.style.setProperty('--rx', '0deg');
-      el?.style.setProperty('--ry', '0deg');
+      if (!el) return;
+      el.removeAttribute('data-hovering');
+      el.style.setProperty('--rx', '0deg');
+      el.style.setProperty('--ry', '0deg');
     };
-    const onMove = (e: PointerEvent) => {
+
+    const applyMove = () => {
+      rafMove = 0;
+      const e = lastEvent;
+      if (!e) return;
       const el = (e.target as HTMLElement | null)?.closest?.('[data-fx]') as HTMLElement | null;
       if (el !== current) {
         reset(current);
         current = el;
       }
       if (!el) return;
+      el.setAttribute('data-hovering', 'true');
       const r = el.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width;
       const y = (e.clientY - r.top) / r.height;
       el.style.setProperty('--mx', `${x * 100}%`);
       el.style.setProperty('--my', `${y * 100}%`);
-      el.style.setProperty('--rx', `${(0.5 - y) * 5}deg`);
-      el.style.setProperty('--ry', `${(x - 0.5) * 6}deg`);
+      el.style.setProperty('--rx', `${(0.5 - y) * 4.5}deg`);
+      el.style.setProperty('--ry', `${(x - 0.5) * 5.5}deg`);
     };
+
+    const onMove = (e: PointerEvent) => {
+      lastEvent = e;
+      if (!rafMove) {
+        rafMove = window.requestAnimationFrame(applyMove);
+      }
+    };
+
     const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      document.documentElement.style.setProperty('--progress', String(max > 0 ? window.scrollY / max : 0));
+      if (rafScroll) return;
+      rafScroll = window.requestAnimationFrame(() => {
+        rafScroll = 0;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        document.documentElement.style.setProperty(
+          '--progress',
+          String(max > 0 ? window.scrollY / max : 0)
+        );
+      });
     };
+
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
+      if (rafMove) window.cancelAnimationFrame(rafMove);
+      if (rafScroll) window.cancelAnimationFrame(rafScroll);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('scroll', onScroll);
     };
@@ -171,6 +200,8 @@ export function App() {
           state={state}
           activeTab={activeTab}
           activeBookingCount={activeBookingCount}
+          theme={theme}
+          onChangeTheme={handleChangeTheme}
           onTabChange={handleTabChange}
           onSwitchMember={handleSwitchMember}
           onResetDemo={handleResetDemo}

@@ -3,13 +3,15 @@ import {
   Briefcase,
   CalendarDays,
   ExternalLink,
+  Moon,
   RotateCcw,
   Settings,
   Store,
+  Sun,
   Wallet,
 } from 'lucide-react';
 import { STUDENT_ROLL_NUMBER } from '../config';
-import { AppTab, Member, SkillSwapState } from '../types/skillswap';
+import { AppTab, Member, SkillSwapState, ThemeMode } from '../types/skillswap';
 import { computeMemberBalance } from '../state/skillSwapService';
 import { GOOGLE_CALENDAR_HOME_URL } from '../utils/format';
 import { LiveClock } from './LiveClock';
@@ -19,6 +21,8 @@ interface HeaderProps {
   state: SkillSwapState;
   activeTab: AppTab;
   activeBookingCount: number;
+  theme: ThemeMode;
+  onChangeTheme: (theme: ThemeMode) => void;
   onTabChange: (tab: AppTab) => void;
   onSwitchMember: (memberId: string) => void;
   onResetDemo: () => void;
@@ -29,6 +33,8 @@ export function Header({
   state,
   activeTab,
   activeBookingCount,
+  theme,
+  onChangeTheme,
   onTabChange,
   onSwitchMember,
   onResetDemo,
@@ -49,10 +55,10 @@ export function Header({
   ];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/90">
+    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-sm dark:border-slate-800/80 dark:bg-slate-900/95">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Top Row: Brand & Logo on Left, Real-Time Clock on Top Right */}
-        <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+        {/* Top Row: Brand & Logo on Left, Real-Time Clock + Light/Dark Toggle on Top Right */}
+        <div className="flex flex-wrap items-center justify-between gap-3 py-2.5">
           <div className="group flex items-center gap-3">
             <div className="flex shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-white px-2 py-1 shadow-2xs dark:border-slate-700 dark:bg-slate-950">
               <SkillSwapLogo className="h-9 w-auto" />
@@ -72,7 +78,44 @@ export function Header({
             </div>
           </div>
 
-          <LiveClock />
+          <div className="flex flex-col items-end gap-1.5">
+            <LiveClock />
+
+            <div
+              role="group"
+              aria-label="Color theme toggle"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100/90 p-0.5 dark:border-slate-700 dark:bg-slate-800/90"
+            >
+              <button
+                type="button"
+                aria-label="Light theme"
+                aria-pressed={theme === 'light'}
+                onClick={() => onChangeTheme('light')}
+                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                  theme === 'light'
+                    ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                }`}
+              >
+                <Sun className="h-3 w-3 text-amber-500" aria-hidden="true" />
+                Light
+              </button>
+              <button
+                type="button"
+                aria-label="Dark theme"
+                aria-pressed={theme === 'dark'}
+                onClick={() => onChangeTheme('dark')}
+                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
+                  theme === 'dark'
+                    ? 'bg-slate-900 text-white shadow-2xs ring-1 ring-slate-700'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                }`}
+              >
+                <Moon className="h-3 w-3 text-indigo-400" aria-hidden="true" />
+                Dark
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Second Row: Nav Tabs Left, Compact Actions Right */}

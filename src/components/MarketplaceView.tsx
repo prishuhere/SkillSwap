@@ -125,7 +125,7 @@ export function MarketplaceView({
       </div>
 
       {/* Filters, Search & Sort */}
-      <div className="mb-7 grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white/95 p-5 shadow-xs backdrop-blur-xs sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800 dark:bg-slate-900/95">
+      <div className="mb-7 grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white/95 p-5 shadow-xs sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800 dark:bg-slate-900/95">
         <div>
           <label
             htmlFor="market-search"
@@ -255,7 +255,7 @@ export function MarketplaceView({
                 key={offer.id}
                 data-fx
                 style={{ ['--i' as string]: Math.min(index, 8) }}
-                className="animate-card-in flex flex-col justify-between rounded-xl border border-slate-200 bg-white/95 p-6 shadow-xs backdrop-blur-xs transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/95 dark:hover:border-slate-700"
+                className="animate-card-in flex flex-col justify-between rounded-xl border border-slate-200 bg-white/95 p-6 shadow-xs transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/95 dark:hover:border-slate-700"
               >
                 <div>
                   {/* Badges Row */}

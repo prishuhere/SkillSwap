@@ -102,5 +102,11 @@ describe('SkillSwap App UI', () => {
     expect(addEventLinks[0].getAttribute('href')).toContain(
       'https://calendar.google.com/calendar/render?action=TEMPLATE'
     );
+
+    // Quick Light/Dark toggle directly below the live clock
+    fireEvent.click(screen.getByRole('button', { name: 'Dark theme' }));
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Light theme' }));
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
   });
 });
