@@ -1,3 +1,35 @@
+import { Session } from '../types/skillswap';
+
+export const GOOGLE_CALENDAR_HOME_URL = 'https://calendar.google.com/calendar/u/0/r';
+
+function toGoogleCalendarUtcStamp(ms: number): string {
+  return new Date(ms)
+    .toISOString()
+    .replace(/[-:]/g, '')
+    .replace(/\.\d{3}Z$/, 'Z');
+}
+
+export function buildGoogleCalendarEventUrl(session: Session): string {
+  const start = toGoogleCalendarUtcStamp(session.startTimeMs);
+  const end = toGoogleCalendarUtcStamp(session.endTimeMs);
+  const details = [
+    `SkillSwap Session (${session.bookingId})`,
+    `Category: ${session.category}`,
+    `Mentor: ${session.mentorName}`,
+    `Learner: ${session.learnerName}`,
+    `Credits: ${session.creditsCost} Cr`,
+  ].join('\n');
+
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `SkillSwap: ${session.offerTitle}`,
+    dates: `${start}/${end}`,
+    details,
+  });
+
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
 export function formatDateTimeRange(startTimeMs: number, endTimeMs: number): string {
   const start = new Date(startTimeMs);
   const end = new Date(endTimeMs);

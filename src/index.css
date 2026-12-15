@@ -13,3 +13,85 @@
     color: #f1f5f9;
   }
 }
+
+@keyframes clock-hand-minute {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes clock-hand-hour {
+  0% {
+    transform: rotate(125deg);
+  }
+  100% {
+    transform: rotate(485deg);
+  }
+}
+
+@keyframes float-cap {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-2.2px) rotate(-2deg);
+  }
+}
+
+@keyframes infinity-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 2px 4px rgba(79, 70, 229, 0.16));
+  }
+  50% {
+    filter: drop-shadow(0 4px 10px rgba(6, 182, 212, 0.3));
+  }
+}
+
+@keyframes fade-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-clock-minute {
+  transform-origin: 27px 28px;
+  animation: clock-hand-minute 12s linear infinite;
+}
+
+.animate-clock-hour {
+  transform-origin: 27px 28px;
+  animation: clock-hand-hour 60s linear infinite;
+}
+
+.animate-float-cap {
+  transform-origin: 69px 28px;
+  animation: float-cap 3.2s ease-in-out infinite;
+}
+
+.animate-infinity-pulse {
+  animation: infinity-pulse 4s ease-in-out infinite;
+}
+
+.animate-fade-slide-in {
+  animation: fade-slide-in 0.24s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-clock-minute,
+  .animate-clock-hour,
+  .animate-float-cap,
+  .animate-infinity-pulse,
+  .animate-fade-slide-in {
+    animation: none !important;
+  }
+}

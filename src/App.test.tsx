@@ -89,4 +89,18 @@ describe('SkillSwap App UI', () => {
     fireEvent.click(screen.getByRole('button', { name: /Credit Wallet/i }));
     expect(screen.getByText('How to Earn & Recover Credits')).toBeInTheDocument();
   });
+
+  it('renders live clock and direct Google Calendar links in header and sessions', () => {
+    render(<App />);
+    expect(screen.getByLabelText('Current local date and time')).toBeInTheDocument();
+    const headerCalLink = screen.getByRole('link', { name: /Google Calendar/i });
+    expect(headerCalLink).toHaveAttribute('href', 'https://calendar.google.com/calendar/u/0/r');
+
+    fireEvent.click(screen.getByRole('button', { name: /My Sessions \(2\/3\)/i }));
+    const addEventLinks = screen.getAllByRole('link', { name: /Add to Google Calendar/i });
+    expect(addEventLinks.length).toBeGreaterThanOrEqual(1);
+    expect(addEventLinks[0].getAttribute('href')).toContain(
+      'https://calendar.google.com/calendar/render?action=TEMPLATE'
+    );
+  });
 });

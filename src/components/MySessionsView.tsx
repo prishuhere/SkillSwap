@@ -1,7 +1,19 @@
 import { useState } from 'react';
-import { Calendar, CheckCircle2, Clock, Star, XCircle } from 'lucide-react';
+import {
+  Calendar,
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Star,
+  XCircle,
+} from 'lucide-react';
 import { MAX_ACTIVE_BOOKINGS, Session } from '../types/skillswap';
-import { formatDateTimeRange } from '../utils/format';
+import {
+  GOOGLE_CALENDAR_HOME_URL,
+  buildGoogleCalendarEventUrl,
+  formatDateTimeRange,
+} from '../utils/format';
 
 interface MySessionsViewProps {
   sessions: Session[];
@@ -46,8 +58,8 @@ export function MySessionsView({
   };
 
   return (
-    <section aria-label="My Learner Sessions">
-      <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <section aria-label="My Learner Sessions" className="animate-fade-slide-in">
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">My Sessions</h2>
           <p className="text-sm text-slate-600 dark:text-slate-300">
@@ -59,17 +71,31 @@ export function MySessionsView({
             .
           </p>
         </div>
-        <div className="inline-flex items-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
-          <span>Active Bookings:</span>
-          <span
-            className={`font-bold ${
-              activeCount >= MAX_ACTIVE_BOOKINGS
-                ? 'text-amber-700 dark:text-amber-300'
-                : 'text-indigo-700 dark:text-indigo-300'
-            }`}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={GOOGLE_CALENDAR_HOME_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-2 text-xs font-semibold text-cyan-800 transition hover:bg-cyan-100 dark:border-cyan-800 dark:bg-cyan-950/60 dark:text-cyan-200 dark:hover:bg-cyan-900/60"
           >
-            {activeCount} / {MAX_ACTIVE_BOOKINGS}
-          </span>
+            <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+            Open Google Calendar
+            <ExternalLink className="h-3 w-3 opacity-75" aria-hidden="true" />
+          </a>
+
+          <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
+            <span>Active Bookings:</span>
+            <span
+              className={`font-bold ${
+                activeCount >= MAX_ACTIVE_BOOKINGS
+                  ? 'text-amber-700 dark:text-amber-300'
+                  : 'text-indigo-700 dark:text-indigo-300'
+              }`}
+            >
+              {activeCount} / {MAX_ACTIVE_BOOKINGS}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -95,7 +121,7 @@ export function MySessionsView({
             return (
               <article
                 key={session.id}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
               >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                   <div className="space-y-1.5">
@@ -158,14 +184,25 @@ export function MySessionsView({
                             </span>
                           )}
                         </p>
-                        <button
-                          type="button"
-                          onClick={() => onCancelSession(session.id)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-800 transition hover:bg-rose-100 focus:ring-2 focus:ring-rose-500/20 focus:outline-none dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200 dark:hover:bg-rose-900/60"
-                        >
-                          <XCircle className="h-4 w-4" aria-hidden="true" />
-                          Cancel Session
-                        </button>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <a
+                            href={buildGoogleCalendarEventUrl(session)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-2 text-xs font-semibold text-cyan-800 transition hover:bg-cyan-100 dark:border-cyan-800 dark:bg-cyan-950/60 dark:text-cyan-200 dark:hover:bg-cyan-900/60"
+                          >
+                            <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                            Add to Google Calendar
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => onCancelSession(session.id)}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-800 transition hover:bg-rose-100 focus:ring-2 focus:ring-rose-500/20 focus:outline-none dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200 dark:hover:bg-rose-900/60"
+                          >
+                            <XCircle className="h-4 w-4" aria-hidden="true" />
+                            Cancel Session
+                          </button>
+                        </div>
                       </>
                     )}
 

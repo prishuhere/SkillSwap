@@ -58,7 +58,7 @@ export function HeroRuleStrip() {
             return (
               <div
                 key={rule.title}
-                className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-800/60"
+                className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50/80 p-3.5 transition duration-200 hover:-translate-y-0.5 hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-800/60 dark:hover:border-indigo-700"
               >
                 <div
                   className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-indigo-400"

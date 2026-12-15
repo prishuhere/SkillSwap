@@ -1,7 +1,8 @@
 import {
-  ArrowLeftRight,
   BookOpen,
   Briefcase,
+  CalendarDays,
+  ExternalLink,
   RotateCcw,
   Settings,
   Store,
@@ -10,6 +11,9 @@ import {
 import { STUDENT_ROLL_NUMBER } from '../config';
 import { AppTab, Member, SkillSwapState } from '../types/skillswap';
 import { computeMemberBalance } from '../state/skillSwapService';
+import { GOOGLE_CALENDAR_HOME_URL } from '../utils/format';
+import { LiveClock } from './LiveClock';
+import { SkillSwapLogo } from './SkillSwapLogo';
 
 interface HeaderProps {
   state: SkillSwapState;
@@ -48,20 +52,17 @@ export function Header({
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-3 py-3.5 lg:flex-row lg:items-center lg:justify-between">
-          {/* Brand & Roll Number */}
+        <div className="flex flex-col gap-3 py-3">
+          {/* Top Row: Animated Logo + Brand on Left, Real-Time Clock on Top Right */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-indigo-200 bg-indigo-600 text-white shadow-xs dark:border-indigo-500/40"
-                aria-hidden="true"
-              >
-                <ArrowLeftRight className="h-5 w-5" />
+            <div className="group flex items-center gap-3">
+              <div className="flex shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-white px-2 py-1 shadow-2xs dark:border-slate-700 dark:bg-slate-950">
+                <SkillSwapLogo className="h-9 w-auto" />
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-                    SkillSwap
+                  <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+                    Skill<span className="text-cyan-600 dark:text-cyan-400">Swap</span>
                   </span>
                   <span className="inline-flex items-center rounded-md border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-800 dark:border-indigo-700 dark:bg-indigo-950 dark:text-indigo-200">
                     Roll No: {STUDENT_ROLL_NUMBER}
@@ -72,10 +73,12 @@ export function Header({
                 </p>
               </div>
             </div>
+
+            <LiveClock />
           </div>
 
-          {/* Demo Member Switcher, Settings & Reset */}
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Controls Row: Member Switcher, Google Calendar, Settings, Reset Demo */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
             <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-800">
               <label
                 htmlFor="demo-member-switcher"
@@ -100,23 +103,36 @@ export function Header({
               </select>
             </div>
 
-            <button
-              type="button"
-              onClick={onOpenSettings}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 transition hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none dark:border-indigo-700 dark:bg-indigo-950 dark:text-indigo-200 dark:hover:bg-indigo-900"
-            >
-              <Settings className="h-3.5 w-3.5" aria-hidden="true" />
-              Settings
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={GOOGLE_CALENDAR_HOME_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-1.5 text-xs font-semibold text-cyan-800 transition hover:bg-cyan-100 focus:ring-2 focus:ring-cyan-500/20 focus:outline-none dark:border-cyan-800 dark:bg-cyan-950/60 dark:text-cyan-200 dark:hover:bg-cyan-900/60"
+              >
+                <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                Google Calendar
+                <ExternalLink className="h-3 w-3 opacity-75" aria-hidden="true" />
+              </a>
 
-            <button
-              type="button"
-              onClick={onResetDemo}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-700"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Reset Demo
-            </button>
+              <button
+                type="button"
+                onClick={onOpenSettings}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 transition hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none dark:border-indigo-700 dark:bg-indigo-950 dark:text-indigo-200 dark:hover:bg-indigo-900"
+              >
+                <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+                Settings
+              </button>
+
+              <button
+                type="button"
+                onClick={onResetDemo}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-700"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                Reset Demo
+              </button>
+            </div>
           </div>
         </div>
 

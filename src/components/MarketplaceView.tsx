@@ -107,7 +107,7 @@ export function MarketplaceView({
     activeBalance < 5 || shortfallRequiredCost !== undefined;
 
   return (
-    <section aria-label="Skill Marketplace">
+    <section aria-label="Skill Marketplace" className="animate-fade-slide-in">
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">
