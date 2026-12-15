@@ -1,7 +1,6 @@
 import { ArrowDown, Briefcase, Clock, ShieldCheck, Users } from 'lucide-react';
 import { STUDENT_ROLL_NUMBER } from '../config';
 import { AppTab } from '../types/skillswap';
-import { Hero3DShowcase } from './Hero3DShowcase';
 import { TimeCreditIcon } from './TimeCreditBadge';
 
 interface HeroRuleStripProps {
@@ -35,7 +34,7 @@ export function HeroRuleStrip({ onNavigate }: HeroRuleStripProps) {
   return (
     <section
       aria-label="Platform Overview and Rules"
-      className="border-b border-slate-200/80 bg-white/80 backdrop-blur-xs dark:border-slate-800/80 dark:bg-slate-900/75"
+      className="border-b border-slate-200/80 bg-gradient-to-b from-transparent to-white/60 dark:to-slate-950/50"
     >
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         {/* Spacious 2-Column Hero */}
@@ -52,7 +51,14 @@ export function HeroRuleStrip({ onNavigate }: HeroRuleStripProps) {
             </div>
 
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl dark:text-white">
-              Teach what you know. Learn what you need.
+              <span className="sr-only">Teach what you know. Learn what you need.</span>
+              <span aria-hidden="true">
+                {'Teach what you know. Learn what you need.'.split(' ').map((w, i) => (
+                  <span key={i} className="animate-word" style={{ ['--i' as string]: i }}>
+                    {w}&nbsp;
+                  </span>
+                ))}
+              </span>
             </h1>
 
             <p className="max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-300">
@@ -88,7 +94,7 @@ export function HeroRuleStrip({ onNavigate }: HeroRuleStripProps) {
 
           {/* Interactive 3D Time-Credit Prism Diorama */}
           <div className="lg:col-span-5">
-            <Hero3DShowcase />
+            <div aria-hidden="true" className="h-72 sm:h-80" />
           </div>
         </div>
 
@@ -99,6 +105,7 @@ export function HeroRuleStrip({ onNavigate }: HeroRuleStripProps) {
             return (
               <div
                 key={rule.title}
+                data-fx
                 className="flex items-start gap-3.5 rounded-xl border border-slate-200/90 bg-slate-50/80 p-4.5 transition duration-200 hover:-translate-y-0.5 hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-800/60 dark:hover:border-indigo-700"
               >
                 <div

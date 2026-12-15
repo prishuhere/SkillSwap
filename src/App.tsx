@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Background3DScene } from './components/Background3DScene';
+import { Background3DScene, pulseScene } from './components/Background3DScene';
 import { FeedbackBanner } from './components/FeedbackBanner';
 import { Header } from './components/Header';
 import { HeroRuleStrip } from './components/HeroRuleStrip';
@@ -45,6 +45,44 @@ export function App() {
     saveTheme(theme);
   }, [theme]);
 
+  useEffect(() => {
+    let current: HTMLElement | null = null;
+    const reset = (el: HTMLElement | null) => {
+      el?.style.setProperty('--rx', '0deg');
+      el?.style.setProperty('--ry', '0deg');
+    };
+    const onMove = (e: PointerEvent) => {
+      const el = (e.target as HTMLElement | null)?.closest?.('[data-fx]') as HTMLElement | null;
+      if (el !== current) {
+        reset(current);
+        current = el;
+      }
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      el.style.setProperty('--mx', `${x * 100}%`);
+      el.style.setProperty('--my', `${y * 100}%`);
+      el.style.setProperty('--rx', `${(0.5 - y) * 5}deg`);
+      el.style.setProperty('--ry', `${(x - 0.5) * 6}deg`);
+    };
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      document.documentElement.style.setProperty('--progress', String(max > 0 ? window.scrollY / max : 0));
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  const handleTabChange = (tab: AppTab) => {
+    setActiveTab(tab);
+    pulseScene(0.4);
+  };
+
   const activeMember = getActiveMember(state);
   const activeBalance = computeMemberBalance(state, activeMember.id);
   const activeBookingCount = getMemberActiveBookingCount(state, activeMember.id);
@@ -52,6 +90,7 @@ export function App() {
   const applyMutation = (result: MutationResult): boolean => {
     setState(result.state);
     setFeedback(result.feedback);
+    if (result.ok && result.feedback.kind === 'success') pulseScene(1);
     return result.ok;
   };
 
@@ -121,6 +160,10 @@ export function App() {
 
   return (
     <div className="relative min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+      <div
+        aria-hidden="true"
+        className="scroll-progress fixed inset-x-0 top-0 z-50 h-0.5 bg-gradient-to-r from-indigo-500 to-cyan-400"
+      />
       <Background3DScene />
 
       <div className="relative z-10">
@@ -128,7 +171,7 @@ export function App() {
           state={state}
           activeTab={activeTab}
           activeBookingCount={activeBookingCount}
-          onTabChange={setActiveTab}
+          onTabChange={handleTabChange}
           onSwitchMember={handleSwitchMember}
           onResetDemo={handleResetDemo}
           onOpenSettings={() => setIsSettingsOpen(true)}
