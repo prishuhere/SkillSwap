@@ -111,7 +111,7 @@ export function Header({
         {/* Navigation Tabs */}
         <nav
           aria-label="Primary Navigation"
-          className="-mb-px flex gap-1 overflow-x-auto border-t border-slate-100 pt-1"
+          className="-mb-px flex flex-wrap gap-1 border-t border-slate-100 pt-1"
         >
           {navItems.map((item) => {
             const Icon = item.icon;
