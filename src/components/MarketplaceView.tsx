@@ -242,7 +242,7 @@ export function MarketplaceView({
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {filteredOffers.map((offer, index) => {
+          {filteredOffers.map((offer) => {
             const openSlots = getOpenSlots(offer);
             const isOwnOffer = offer.mentorId === activeMemberId;
             const isFullyBooked = openSlots.length === 0;
@@ -253,9 +253,7 @@ export function MarketplaceView({
             return (
               <article
                 key={offer.id}
-                data-fx
-                style={{ ['--i' as string]: Math.min(index, 8) }}
-                className="animate-card-in flex flex-col justify-between rounded-xl border border-slate-200 bg-white/95 p-6 shadow-xs transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/95 dark:hover:border-slate-700"
+                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white/95 p-6 shadow-xs transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/95 dark:hover:border-slate-700"
               >
                 <div>
                   {/* Badges Row */}
