@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createSeedState } from './seedData';
 import {
   bookSlot,
+  buildLedgerCsv,
   cancelSession,
   completeSession,
   computeMemberBalance,
@@ -9,11 +10,13 @@ import {
   getMemberActiveBookingCount,
   getOpenSlots,
   loadState,
+  loadTheme,
   rateSession,
   resetDemo,
+  saveTheme,
   switchMember,
 } from './skillSwapService';
-import { STORAGE_KEY } from '../types/skillswap';
+import { STORAGE_KEY, THEME_STORAGE_KEY } from '../types/skillswap';
 
 const BASE_NOW = new Date('2026-12-15T10:00:00Z').getTime();
 
@@ -267,5 +270,19 @@ describe('skillSwapService', () => {
     expect(reset.ok).toBe(true);
     expect(computeMemberBalance(reset.state, 'mem-aarav')).toBe(2);
     expect(window.localStorage.getItem(STORAGE_KEY)).toBeTruthy();
+  });
+
+  it('builds CSV export for active member ledger and persists theme preference', () => {
+    const state = createSeedState(BASE_NOW);
+    const csv = buildLedgerCsv(state, 'mem-aarav');
+    const lines = csv.split('\n');
+    expect(lines[0]).toContain('Entry ID,Timestamp (ISO),Member,Type,Signed Credit Change');
+    expect(lines.length).toBe(4); // header + 3 entries for Aarav
+    expect(csv).toContain('Aarav Sharma,BOOKING,-3');
+
+    expect(loadTheme()).toBe('light');
+    saveTheme('dark');
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
+    expect(loadTheme()).toBe('dark');
   });
 });

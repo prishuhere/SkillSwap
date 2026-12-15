@@ -55,4 +55,38 @@ describe('SkillSwap App UI', () => {
     );
     expect(screen.getByText('My Sessions (2/3)')).toBeInTheDocument();
   });
+
+  it('opens Settings modal for Instagram-style switching, dark mode, CSV export, and rules', () => {
+    render(<App />);
+
+    // Low-credit callout visible on Marketplace for Aarav (2 Cr < 5)
+    expect(screen.getByText(/Low Credit Balance \(2 Cr\)/i)).toBeInTheDocument();
+
+    // Open Settings modal
+    fireEvent.click(screen.getByRole('button', { name: /Settings/i }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toBeInTheDocument();
+    expect(dialog).toHaveTextContent('Roll No: 2601030028');
+    expect(dialog).toHaveTextContent('Priya Nair');
+
+    // Toggle Dark Mode and verify persistence
+    fireEvent.click(screen.getByRole('button', { name: /Dark Mode/i }));
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(window.localStorage.getItem('skillswap_theme_v1')).toBe('dark');
+
+    // Export CSV
+    fireEvent.click(screen.getByRole('button', { name: /Export CSV/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/Exported 3 ledger entries for Aarav Sharma/i);
+
+    // Switch account from Settings (Instagram-style Switch button)
+    const switchButtons = screen.getAllByRole('button', { name: /^Switch$/i });
+    fireEvent.click(switchButtons[0]); // Priya Nair
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Switched active member to Priya Nair');
+    expect(screen.getByText('My Sessions (1/3)')).toBeInTheDocument();
+
+    // Verify Credit Wallet displays How to Earn & Recover Credits callout
+    fireEvent.click(screen.getByRole('button', { name: /Credit Wallet/i }));
+    expect(screen.getByText('How to Earn & Recover Credits')).toBeInTheDocument();
+  });
 });

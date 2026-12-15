@@ -11,19 +11,22 @@ export function FeedbackBanner({ feedback, onDismiss }: FeedbackBannerProps) {
 
   const styles = {
     success: {
-      container: 'border-emerald-300 bg-emerald-50 text-emerald-950',
+      container:
+        'border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-100',
       icon: CheckCircle2,
-      iconColor: 'text-emerald-700',
+      iconColor: 'text-emerald-700 dark:text-emerald-300',
     },
     error: {
-      container: 'border-rose-300 bg-rose-50 text-rose-950',
+      container:
+        'border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-100',
       icon: AlertCircle,
-      iconColor: 'text-rose-700',
+      iconColor: 'text-rose-700 dark:text-rose-300',
     },
     warning: {
-      container: 'border-amber-300 bg-amber-50 text-amber-950',
+      container:
+        'border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-100',
       icon: AlertTriangle,
-      iconColor: 'text-amber-700',
+      iconColor: 'text-amber-700 dark:text-amber-300',
     },
   }[feedback.kind];
 
@@ -43,7 +46,7 @@ export function FeedbackBanner({ feedback, onDismiss }: FeedbackBannerProps) {
         type="button"
         onClick={onDismiss}
         aria-label="Dismiss notification"
-        className="rounded p-1 text-slate-600 transition hover:bg-black/5 hover:text-slate-900 focus:outline-none"
+        className="rounded p-1 text-slate-600 transition hover:bg-black/5 hover:text-slate-900 focus:outline-none dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>

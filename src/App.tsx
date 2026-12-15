@@ -1,21 +1,26 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FeedbackBanner } from './components/FeedbackBanner';
 import { Header } from './components/Header';
 import { HeroRuleStrip } from './components/HeroRuleStrip';
 import { MarketplaceView } from './components/MarketplaceView';
 import { MentorDeskView } from './components/MentorDeskView';
 import { MySessionsView } from './components/MySessionsView';
+import { SettingsModal } from './components/SettingsModal';
 import { WalletView } from './components/WalletView';
 import {
   bookSlot,
+  buildLedgerCsv,
   cancelSession,
   completeSession,
+  computeMemberBalance,
   createOffer,
   getActiveMember,
   getMemberActiveBookingCount,
   loadState,
+  loadTheme,
   rateSession,
   resetDemo,
+  saveTheme,
   switchMember,
 } from './state/skillSwapService';
 import {
@@ -24,14 +29,23 @@ import {
   FeedbackMessage,
   MutationResult,
   SkillSwapState,
+  ThemeMode,
 } from './types/skillswap';
 
 export function App() {
   const [state, setState] = useState<SkillSwapState>(() => loadState());
+  const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
   const [activeTab, setActiveTab] = useState<AppTab>('marketplace');
   const [feedback, setFeedback] = useState<FeedbackMessage | null>(null);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    saveTheme(theme);
+  }, [theme]);
 
   const activeMember = getActiveMember(state);
+  const activeBalance = computeMemberBalance(state, activeMember.id);
   const activeBookingCount = getMemberActiveBookingCount(state, activeMember.id);
 
   const applyMutation = (result: MutationResult): boolean => {
@@ -68,8 +82,44 @@ export function App() {
     applyMutation(completeSession(state, sessionId));
   };
 
+  const handleChangeTheme = (nextTheme: ThemeMode) => {
+    setTheme(nextTheme);
+    setFeedback({
+      id: `fb-theme-${Date.now()}`,
+      kind: 'success',
+      message: `Switched appearance to ${nextTheme === 'dark' ? 'Dark Mode' : 'Light Mode'}.`,
+    });
+  };
+
+  const handleExportCsv = () => {
+    const csv = buildLedgerCsv(state, activeMember.id);
+    const entryCount = state.ledger.filter((e) => e.memberId === activeMember.id).length;
+    const slug = activeMember.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const filename = `skillswap-ledger-${slug}.csv`;
+
+    try {
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch {
+      // Fallback for non-browser test environments
+    }
+
+    setFeedback({
+      id: `fb-csv-${Date.now()}`,
+      kind: 'success',
+      message: `Exported ${entryCount} ledger entr${entryCount === 1 ? 'y' : 'ies'} for ${activeMember.name} (${filename}).`,
+    });
+  };
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
       <Header
         state={state}
         activeTab={activeTab}
@@ -77,6 +127,7 @@ export function App() {
         onTabChange={setActiveTab}
         onSwitchMember={handleSwitchMember}
         onResetDemo={handleResetDemo}
+        onOpenSettings={() => setIsSettingsOpen(true)}
       />
 
       <HeroRuleStrip />
@@ -88,11 +139,15 @@ export function App() {
           <MarketplaceView
             offers={state.offers}
             activeMemberId={activeMember.id}
+            activeBalance={activeBalance}
             onBookSlot={handleBookSlot}
+            onNavigate={setActiveTab}
           />
         )}
 
-        {activeTab === 'wallet' && <WalletView state={state} />}
+        {activeTab === 'wallet' && (
+          <WalletView state={state} onNavigate={setActiveTab} />
+        )}
 
         {activeTab === 'sessions' && (
           <MySessionsView
@@ -114,6 +169,17 @@ export function App() {
           />
         )}
       </main>
+
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        state={state}
+        theme={theme}
+        onClose={() => setIsSettingsOpen(false)}
+        onSwitchMember={handleSwitchMember}
+        onChangeTheme={handleChangeTheme}
+        onResetDemo={handleResetDemo}
+        onExportCsv={handleExportCsv}
+      />
     </div>
   );
 }

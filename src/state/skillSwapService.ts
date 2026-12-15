@@ -12,6 +12,8 @@ import {
   STORAGE_KEY,
   Session,
   SkillSwapState,
+  THEME_STORAGE_KEY,
+  ThemeMode,
 } from '../types/skillswap';
 import { createSeedState } from './seedData';
 
@@ -96,6 +98,67 @@ export function saveState(state: SkillSwapState): void {
   } catch {
     // Ignore storage quota errors in restricted environments
   }
+}
+
+export function loadTheme(): ThemeMode {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return saved === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
+export function saveTheme(theme: ThemeMode): void {
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function escapeCsvField(value: string | number): string {
+  const str = String(value);
+  if (/[",\n\r]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+export function buildLedgerCsv(state: SkillSwapState, memberId: string): string {
+  const member = state.members.find((m) => m.id === memberId);
+  const memberName = member ? member.name : memberId;
+  const entries = state.ledger
+    .filter((entry) => entry.memberId === memberId)
+    .sort((a, b) => b.timestamp - a.timestamp);
+
+  const header = [
+    'Entry ID',
+    'Timestamp (ISO)',
+    'Member',
+    'Type',
+    'Signed Credit Change',
+    'Session ID',
+    'Offer Title',
+    'Note',
+  ].join(',');
+
+  const rows = entries.map((entry) => {
+    const signedDelta =
+      entry.amountDelta > 0 ? `+${entry.amountDelta}` : `${entry.amountDelta}`;
+    return [
+      escapeCsvField(entry.id),
+      escapeCsvField(new Date(entry.timestamp).toISOString()),
+      escapeCsvField(memberName),
+      escapeCsvField(entry.type),
+      escapeCsvField(signedDelta),
+      escapeCsvField(entry.sessionId),
+      escapeCsvField(entry.offerTitle),
+      escapeCsvField(entry.note),
+    ].join(',');
+  });
+
+  return [header, ...rows].join('\n');
 }
 
 export function switchMember(

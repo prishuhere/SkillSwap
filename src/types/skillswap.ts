@@ -1,6 +1,9 @@
 export const STARTING_CREDITS = 10;
 export const MAX_ACTIVE_BOOKINGS = 3;
 export const STORAGE_KEY = 'skillswap_state_v1';
+export const THEME_STORAGE_KEY = 'skillswap_theme_v1';
+
+export type ThemeMode = 'light' | 'dark';
 
 export type SkillLevel = 'Beginner' | 'Intermediate' | 'Advanced';
 export type SessionDuration = 30 | 60;
