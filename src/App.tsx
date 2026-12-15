@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Background3DScene } from './components/Background3DScene';
 import { FeedbackBanner } from './components/FeedbackBanner';
 import { Header } from './components/Header';
 import { HeroRuleStrip } from './components/HeroRuleStrip';
@@ -119,56 +120,63 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
-      <Header
-        state={state}
-        activeTab={activeTab}
-        activeBookingCount={activeBookingCount}
-        onTabChange={setActiveTab}
-        onSwitchMember={handleSwitchMember}
-        onResetDemo={handleResetDemo}
-        onOpenSettings={() => setIsSettingsOpen(true)}
-      />
+    <div className="relative min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+      <Background3DScene />
 
-      <HeroRuleStrip />
+      <div className="relative z-10">
+        <Header
+          state={state}
+          activeTab={activeTab}
+          activeBookingCount={activeBookingCount}
+          onTabChange={setActiveTab}
+          onSwitchMember={handleSwitchMember}
+          onResetDemo={handleResetDemo}
+          onOpenSettings={() => setIsSettingsOpen(true)}
+        />
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <FeedbackBanner feedback={feedback} onDismiss={() => setFeedback(null)} />
+        <HeroRuleStrip onNavigate={setActiveTab} />
 
-        {activeTab === 'marketplace' && (
-          <MarketplaceView
-            offers={state.offers}
-            activeMemberId={activeMember.id}
-            activeBalance={activeBalance}
-            onBookSlot={handleBookSlot}
-            onNavigate={setActiveTab}
-          />
-        )}
+        <main
+          id="workspace-main"
+          className="mx-auto max-w-7xl scroll-mt-28 px-4 py-10 sm:px-6 sm:py-12 lg:px-8"
+        >
+          <FeedbackBanner feedback={feedback} onDismiss={() => setFeedback(null)} />
 
-        {activeTab === 'wallet' && (
-          <WalletView state={state} onNavigate={setActiveTab} />
-        )}
+          {activeTab === 'marketplace' && (
+            <MarketplaceView
+              offers={state.offers}
+              activeMemberId={activeMember.id}
+              activeBalance={activeBalance}
+              onBookSlot={handleBookSlot}
+              onNavigate={setActiveTab}
+            />
+          )}
 
-        {activeTab === 'sessions' && (
-          <MySessionsView
-            sessions={state.sessions}
-            activeMemberId={activeMember.id}
-            activeMemberName={activeMember.name}
-            onCancelSession={handleCancelSession}
-            onRateSession={handleRateSession}
-          />
-        )}
+          {activeTab === 'wallet' && (
+            <WalletView state={state} onNavigate={setActiveTab} />
+          )}
 
-        {activeTab === 'mentor' && (
-          <MentorDeskView
-            sessions={state.sessions}
-            activeMemberId={activeMember.id}
-            activeMemberName={activeMember.name}
-            onCreateOffer={handleCreateOffer}
-            onCompleteSession={handleCompleteSession}
-          />
-        )}
-      </main>
+          {activeTab === 'sessions' && (
+            <MySessionsView
+              sessions={state.sessions}
+              activeMemberId={activeMember.id}
+              activeMemberName={activeMember.name}
+              onCancelSession={handleCancelSession}
+              onRateSession={handleRateSession}
+            />
+          )}
+
+          {activeTab === 'mentor' && (
+            <MentorDeskView
+              sessions={state.sessions}
+              activeMemberId={activeMember.id}
+              activeMemberName={activeMember.name}
+              onCreateOffer={handleCreateOffer}
+              onCompleteSession={handleCompleteSession}
+            />
+          )}
+        </main>
+      </div>
 
       <SettingsModal
         isOpen={isSettingsOpen}

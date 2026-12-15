@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarClock, Clock, Coins, Search, Star, UserCheck } from 'lucide-react';
+import { CalendarClock, Clock, Search, Star, UserCheck } from 'lucide-react';
 import { getOpenSlots } from '../state/skillSwapService';
 import { AppTab, Offer, SkillLevel, SortOption } from '../types/skillswap';
 import { formatDateTimeRange } from '../utils/format';
 import { EarnCreditsCallout } from './EarnCreditsCallout';
+import { TimeCreditIcon } from './TimeCreditBadge';
 
 interface MarketplaceViewProps {
   offers: Offer[];
@@ -124,7 +125,7 @@ export function MarketplaceView({
       </div>
 
       {/* Filters, Search & Sort */}
-      <div className="mb-5 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800 dark:bg-slate-900">
+      <div className="mb-7 grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white/95 p-5 shadow-xs backdrop-blur-xs sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800 dark:bg-slate-900/95">
         <div>
           <label
             htmlFor="market-search"
@@ -211,7 +212,7 @@ export function MarketplaceView({
 
       {/* Low Credit Guidance */}
       {showLowCreditCallout && (
-        <div className="mb-5">
+        <div className="mb-7">
           <EarnCreditsCallout
             balance={activeBalance}
             requiredCredits={shortfallRequiredCost}
@@ -222,7 +223,7 @@ export function MarketplaceView({
 
       {/* Empty State */}
       {filteredOffers.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900">
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white/95 p-12 text-center dark:border-slate-700 dark:bg-slate-900/95">
           <p className="text-base font-semibold text-slate-900 dark:text-white">
             No skill offers match your current filters.
           </p>
@@ -240,7 +241,7 @@ export function MarketplaceView({
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {filteredOffers.map((offer) => {
             const openSlots = getOpenSlots(offer);
             const isOwnOffer = offer.mentorId === activeMemberId;
@@ -252,7 +253,7 @@ export function MarketplaceView({
             return (
               <article
                 key={offer.id}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
+                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white/95 p-6 shadow-xs backdrop-blur-xs transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/95 dark:hover:border-slate-700"
               >
                 <div>
                   {/* Badges Row */}
@@ -302,10 +303,7 @@ export function MarketplaceView({
                       <span>{offer.durationMinutes} min</span>
                     </div>
                     <div className="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-white">
-                      <Coins
-                        className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400"
-                        aria-hidden="true"
-                      />
+                      <TimeCreditIcon className="h-4 w-4" />
                       <span>
                         {offer.creditCost} Credit{offer.creditCost === 1 ? '' : 's'}
                       </span>

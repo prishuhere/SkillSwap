@@ -1,5 +1,6 @@
-import { ArrowRight, Coins, Lightbulb, RotateCcw } from 'lucide-react';
+import { ArrowRight, Lightbulb, RotateCcw } from 'lucide-react';
 import { AppTab } from '../types/skillswap';
+import { TimeCreditIcon } from './TimeCreditBadge';
 
 interface EarnCreditsCalloutProps {
   balance: number;
@@ -35,7 +36,7 @@ export function EarnCreditsCallout({
             }`}
             aria-hidden="true"
           >
-            {isLow ? <Coins className="h-4 w-4" /> : <Lightbulb className="h-4 w-4" />}
+            {isLow ? <TimeCreditIcon className="h-5 w-5" /> : <Lightbulb className="h-4 w-4" />}
           </div>
 
           <div className="space-y-1.5">

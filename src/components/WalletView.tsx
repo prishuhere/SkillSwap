@@ -1,8 +1,9 @@
-import { ArrowDownLeft, ArrowUpRight, RotateCcw, Wallet } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, RotateCcw } from 'lucide-react';
 import { computeMemberBalance } from '../state/skillSwapService';
 import { AppTab, LedgerEntry, STARTING_CREDITS, SkillSwapState } from '../types/skillswap';
 import { formatTimestamp } from '../utils/format';
 import { EarnCreditsCallout } from './EarnCreditsCallout';
+import { TimeCreditIcon } from './TimeCreditBadge';
 
 interface WalletViewProps {
   state: SkillSwapState;
@@ -77,7 +78,7 @@ export function WalletView({ state, onNavigate }: WalletViewProps) {
             <span className="text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
               Available Balance
             </span>
-            <Wallet className="h-5 w-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+            <TimeCreditIcon className="h-6 w-6" />
           </div>
           <div className="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">
             {currentBalance}{' '}
